@@ -51,6 +51,24 @@ app.get("/lessons", async function(request, response) {
   }
 });
 
+// GET /search?q=... - search lessons by topic, location, price or space
+app.get("/search", async function(request, response) {
+  var searchText = String(request.query.q || "").toLowerCase();
+
+  let collection = await db.collection("lesson");
+  let lessons = await collection.find({}).toArray();
+
+  // keep a lesson if any of the four fields contains the search text
+  let results = lessons.filter(function(lesson) {
+    return lesson.topic.toLowerCase().includes(searchText)
+      || lesson.location.toLowerCase().includes(searchText)
+      || String(lesson.price).includes(searchText)
+      || String(lesson.space).includes(searchText);
+  });
+
+  response.send(results);
+});
+
 // POST /orders - save a new order
 app.post("/orders", async function(request, response) {
   try {
