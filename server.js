@@ -26,6 +26,15 @@ app.use(function(request, response, next) {
 const client = new MongoClient(process.env.MONGODB_URI);
 var db;
 
+
+// static middleware: sends the lesson pictures from the images folder
+app.use("/images", express.static(path.join(__dirname, "images")));
+
+// if the picture is not found above, the request lands here
+app.use("/images", function(request, response) {
+  response.status(404).json({ error: "image not found" });
+});
+
 // home route, just to check the server is alive
 app.get("/", function(request, response) {
   response.send("After school API is running");
@@ -41,6 +50,7 @@ app.get("/lessons", async function(request, response) {
     response.status(500).json({ error: "Could not get lessons" });
   }
 });
+
 // POST /orders - save a new order
 app.post("/orders", async function(request, response) {
   try {
@@ -95,6 +105,7 @@ app.put("/lessons/:id", async function(request, response) {
     response.status(500).json({ error: "Could not update lesson" });
   }
 });
+
 // Render gives us a port in process.env.PORT, locally we use 3000
 var PORT = process.env.PORT || 3000;
 
