@@ -93,6 +93,30 @@ app.post("/orders", async function(request, response) {
   }
 });
 
+// GET /enrolment/:lessonid - number of spaces already bought for one lesson
+app.get("/enrolment/:lessonid", async function(request, response) {
+  var lessonId = request.params.lessonid;
+
+  var collection = await db.collection("order");
+  var orders = await collection.find({}).toArray();
+
+  var total = 0;
+
+  // look at every order
+  for (var i = 0; i < orders.length; i++) {
+    var items = orders[i].items || [];
+
+    // look at every lesson inside this order
+    for (var j = 0; j < items.length; j++) {
+      if (items[j].lessonId === lessonId) {
+        total = total + items[j].spaces;
+      }
+    }
+  }
+
+  response.send({ lessonId: lessonId, enrolment: total });
+});
+
 // PUT /lessons/:id - update any field of a lesson, for example { "space": 3 }
 app.put("/lessons/:id", async function(request, response) {
   try {
