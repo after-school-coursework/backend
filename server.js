@@ -43,7 +43,7 @@ app.get("/", function(request, response) {
 // GET /lessons - send back every lesson as JSON
 app.get("/lessons", async function(request, response) {
   try {
-    var lessons = await db.collection("lessons").find({}).toArray();
+    var lessons = await db.collection("lesson").find({}).toArray();
     response.json(lessons);
   } catch (err) {
     console.log("Error getting lessons: " + err.message);
@@ -61,7 +61,7 @@ app.post("/orders", async function(request, response) {
       return response.status(400).json({ error: "name, phone and items are required" });
     }
 
-    var result = await db.collection("orders").insertOne({
+    var result = await db.collection("order").insertOne({
       name: order.name,
       phone: order.phone,
       items: order.items,
@@ -92,7 +92,7 @@ app.put("/lessons/:id", async function(request, response) {
     }
 
     var result = await db
-      .collection("lessons")
+      .collection("lesson")
       .updateOne({ _id: new ObjectId(id) }, { $set: changes });
 
     if (result.matchedCount === 0) {
