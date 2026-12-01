@@ -41,7 +41,60 @@ app.get("/lessons", async function(request, response) {
     response.status(500).json({ error: "Could not get lessons" });
   }
 });
+// POST /orders - save a new order
+app.post("/orders", async function(request, response) {
+  try {
+    var order = request.body;
 
+    // make sure the important things are there before saving
+    if (!order || !order.name || !order.phone || !order.items || order.items.length === 0) {
+      return response.status(400).json({ error: "name, phone and items are required" });
+    }
+
+    var result = await db.collection("orders").insertOne({
+      name: order.name,
+      phone: order.phone,
+      items: order.items,
+      createdAt: new Date()
+    });
+
+    response.status(201).json({ message: "order saved", orderId: result.insertedId });
+  } catch (err) {
+    console.log("Error saving order: " + err.message);
+    response.status(500).json({ error: "Could not save order" });
+  }
+});
+
+// PUT /lessons/:id - update any field of a lesson, for example { "space": 3 }
+app.put("/lessons/:id", async function(request, response) {
+  try {
+    var id = request.params.id;
+    var changes = request.body;
+
+    // the id from the url must look like a real mongodb id
+    if (!ObjectId.isValid(id)) {
+      return response.status(400).json({ error: "invalid lesson id" });
+    }
+
+    // nothing to update if the body is empty
+    if (!changes || Object.keys(changes).length === 0) {
+      return response.status(400).json({ error: "nothing to update" });
+    }
+
+    var result = await db
+      .collection("lessons")
+      .updateOne({ _id: new ObjectId(id) }, { $set: changes });
+
+    if (result.matchedCount === 0) {
+      return response.status(404).json({ error: "lesson not found" });
+    }
+
+    response.json({ message: "lesson updated" });
+  } catch (err) {
+    console.log("Error updating lesson: " + err.message);
+    response.status(500).json({ error: "Could not update lesson" });
+  }
+});
 // Render gives us a port in process.env.PORT, locally we use 3000
 var PORT = process.env.PORT || 3000;
 
