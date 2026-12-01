@@ -117,6 +117,37 @@ app.get("/enrolment/:lessonid", async function(request, response) {
   response.send({ lessonId: lessonId, enrolment: total });
 });
 
+// GET /teachers - send back every teacher
+app.get("/teachers", async function(request, response) {
+  var collection = await db.collection("teacher");
+  var teachers = await collection.find({}).toArray();
+  response.send(teachers);
+});
+
+// GET /teachers/:id/lessons - all lessons taught by one teacher
+app.get("/teachers/:id/lessons", async function(request, response) {
+  var teacherId = request.params.id;
+
+  var teachers = await db.collection("teacher").find({}).toArray();
+  var lessons = await db.collection("lesson").find({}).toArray();
+  var results = [];
+
+  // find the teacher with this id
+  for (var i = 0; i < teachers.length; i++) {
+    if (String(teachers[i]._id) === teacherId) {
+
+      // keep the lessons that are in this teacher's list
+      for (var j = 0; j < lessons.length; j++) {
+        if (teachers[i].lessonIds.includes(String(lessons[j]._id))) {
+          results.push(lessons[j]);
+        }
+      }
+    }
+  }
+
+  response.send(results);
+});
+
 // PUT /lessons/:id - update any field of a lesson, for example { "space": 3 }
 app.put("/lessons/:id", async function(request, response) {
   try {
