@@ -7,7 +7,7 @@ Built with Node.js, Express.js and MongoDB Atlas (native driver).
 - Vue.js App GitHub repository: https://github.com/after-school-coursework/Frontend
 - Vue.js App GitHub Pages:  https://after-school-coursework.github.io/Frontend/
 - Express.js App GitHub repository: https://github.com/after-school-coursework/backend
-- Render route that returns all lessons: (add link, e.g. https://M01044942-after-school.onrender.com/lessons)
+- Render route that returns all lessons: https://m01044942-after-school.onrender.com/lessons
 
 ## Routes
 | Method | Route | What it does |
