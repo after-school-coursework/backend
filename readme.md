@@ -25,3 +25,4 @@ Built with Node.js, Express.js and MongoDB Atlas (native driver).
 1. `npm install`
 2. Create a `.env` file with `MONGODB_URI=your connection string`
 3. `npm start` (runs on port 3000)
+
